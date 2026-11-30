@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Génération d'images",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Génération d'images en temps réel avec compensation de mouvement et upscaling pour les vidéos Bilibili : quatre algorithmes de flou de mouvement et six suréchantillonneurs.",
+    "description": "Extension description"
+  }
+}

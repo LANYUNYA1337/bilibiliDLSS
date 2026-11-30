@@ -1,0 +1,331 @@
+:root {
+  --bg: #101014;
+  --line: #262833;
+  --text: #eef0f6;
+  --dim: #8c90a0;
+  --accent: var(--bf-accent, #fb7299);
+  --ok: #4ad991;
+  --warn: #f2b544;
+  --panel: var(--bf-panel, #17181e);
+  --radius: var(--bf-radius, 10px);
+  --radius-sm: var(--bf-radius-sm, 6px);
+  --font: var(--bf-font, 13px);
+  --shadow: var(--bf-shadow, none);
+  --glass: var(--bf-glass, 0px);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --line: #e3e5ee;
+    --text: #1a1c22;
+    --dim: #636a7c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  width: 322px;
+  margin: 0;
+  padding: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font) / 1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans", "Yu Gothic UI", "Malgun Gothic", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--bf-bg-image, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--bf-bg-blur, 0px));
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-liquid="on"] .grid,
+html[data-liquid="on"] .presets button {
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0.1) 62%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), var(--shadow);
+  backdrop-filter: blur(calc(var(--glass) * 1.6)) saturate(1.9);
+  -webkit-backdrop-filter: blur(calc(var(--glass) * 1.6)) saturate(1.9);
+}
+
+html[data-anim="off"] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex: none;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.led.on {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.led.err {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+h1 {
+  margin: 0;
+  font-size: calc(var(--font) + 1px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+#sub {
+  margin: 1px 0 0;
+  font-size: calc(var(--font) - 2px);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.switch {
+  appearance: none;
+  border: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.18s;
+  padding: 0;
+}
+
+.switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"] span {
+  transform: translateX(18px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 14px 0;
+  background: var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(var(--glass)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--glass)) saturate(1.35);
+}
+
+.cell,
+.presets button {
+  --text: var(--bf-on-panel, #eef0f6);
+  --dim: var(--bf-on-panel-dim, #8c90a0);
+  --line: var(--bf-on-panel-line, #262833);
+  --bg: var(--bf-field, #101014);
+}
+
+.cell {
+  color: var(--text);
+  background: var(--panel);
+  padding: 9px 11px;
+}
+
+.cell b {
+  display: block;
+  font-size: calc(var(--font) + 2px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.cell i {
+  font-style: normal;
+  font-size: calc(var(--font) - 2px);
+  color: var(--dim);
+}
+
+.section {
+  margin-top: 14px;
+}
+
+.label {
+  font-size: calc(var(--font) - 2px);
+  color: var(--dim);
+  margin-bottom: 7px;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.presets button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: var(--radius-sm, 6px);
+  padding: 8px 4px;
+  font-size: calc(var(--font) - 1px);
+  box-shadow: var(--shadow);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.presets button:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.presets button.sel {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.note {
+  margin: 7px 0 0;
+  font-size: calc(var(--font) - 2px);
+  color: var(--dim);
+}
+
+.rows {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: calc(var(--font) - 1px);
+}
+
+.row input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--line);
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.row input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.row input:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.foot {
+  margin: 13px 0 0;
+  font-size: calc(var(--font) - 2px);
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.foot.err {
+  color: var(--warn);
+}
+
+.more {
+  appearance: none;
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--dim);
+  border-radius: var(--radius-sm, 6px);
+  padding: 7px 0;
+  font: inherit;
+  font-size: calc(var(--font) - 1px);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.more:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* 从右到左的语言 */
+html[dir="rtl"] body {
+  direction: rtl;
+}
+html[dir="rtl"] .toast {
+  right: auto;
+  left: 12px;
+}

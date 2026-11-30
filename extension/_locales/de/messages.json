@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Frame-Generierung",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Echtzeit-Framegenerierung mit Bewegungskompensation und Upscaling für Bilibili-Videos: vier Bewegungsunschärfe-Algorithmen und sechs Upscaler.",
+    "description": "Extension description"
+  }
+}

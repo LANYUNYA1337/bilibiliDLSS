@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Geração de quadros",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Geração de quadros em tempo real com compensação de movimento e upscaling para vídeos do Bilibili, com quatro algoritmos de desfoque de movimento e seis upscalers.",
+    "description": "Extension description"
+  }
+}

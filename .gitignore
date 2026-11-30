@@ -1,0 +1,6 @@
+node_modules/
+# 测试产物（截图、日志）
+test/out-*.png
+test/*.log
+tmp*.log
+nul

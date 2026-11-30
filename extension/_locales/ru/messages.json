@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Генерация кадров",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Генерация кадров в реальном времени с компенсацией движения и повышением разрешения для видео Bilibili: четыре алгоритма смаза движения и шесть апскейлеров.",
+    "description": "Extension description"
+  }
+}

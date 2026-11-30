@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "2.8.0",
+  "description": "__MSG_extDesc__",
+  "minimum_chrome_version": "100",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.bilibili.com/*",
+        "*://player.bilibili.com/*",
+        "*://m.bilibili.com/*"
+      ],
+      "js": [
+        "src/lib/namespace.js",
+        "src/lib/i18n.js",
+        "src/lib/theme.js",
+        "src/lib/glutil.js",
+        "src/lib/shaders.js",
+        "src/lib/anime4k.js",
+        "src/lib/sr.js",
+        "src/lib/interpolator.js",
+        "src/lib/overlay.js",
+        "src/lib/engine.js",
+        "lib/webm-muxer.min.js",
+        "src/neural/export.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/neural/nn-page.js",
+        "lib/ort/*",
+        "models/*",
+        "i18n/*.json"
+      ],
+      "matches": [
+        "*://www.bilibili.com/*",
+        "*://player.bilibili.com/*",
+        "*://m.bilibili.com/*"
+      ]
+    }
+  ],
+  "default_locale": "zh_CN"
+}

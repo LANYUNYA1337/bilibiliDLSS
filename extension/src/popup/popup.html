@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>B站帧生成</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="head">
+      <div class="title">
+        <span class="led" id="led"></span>
+        <div>
+          <h1 data-i18n="app.name">B站帧生成</h1>
+          <p id="sub" data-i18n="popup.sub"></p>
+        </div>
+      </div>
+      <button id="enable" class="switch" role="switch" aria-checked="false" data-i18n-aria="popup.enable">
+        <span></span>
+      </button>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><b id="sIn">—</b><i data-i18n="popup.stat.in">输入帧率</i></div>
+      <div class="cell"><b id="sOut">—</b><i data-i18n="popup.stat.out">输出帧率</i></div>
+      <div class="cell"><b id="sRes">—</b><i data-i18n="popup.stat.res">处理分辨率</i></div>
+      <div class="cell"><b id="sDrop">—</b><i data-i18n="popup.stat.drop">掉帧率</i></div>
+    </div>
+
+    <div class="section">
+      <div class="label" data-i18n="popup.presets">画质档位</div>
+      <div class="presets" id="presets"></div>
+      <p class="note" id="presetNote"></p>
+    </div>
+
+    <div class="section rows">
+      <label class="row">
+        <span data-i18n="popup.hud">画面叠加信息（OSD）</span>
+        <input type="checkbox" id="hud" />
+      </label>
+    </div>
+
+    <p class="foot" id="foot" data-i18n="popup.foot">在 B 站视频页打开本面板可查看实时状态。</p>
+    <button id="neural" class="more neural" data-i18n="popup.neural">神经推理离线导出…</button>
+    <button id="more" class="more" data-i18n="popup.more">全部设置…</button>
+
+    <script src="../lib/namespace.js"></script>
+    <script src="../lib/i18n.js"></script>
+    <script src="../lib/theme.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

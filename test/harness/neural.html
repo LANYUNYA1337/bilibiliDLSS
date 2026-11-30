@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>neural export harness</title>
+    <style>
+      body { margin: 0; background: #0b0b0e; }
+      #player { position: relative; width: 480px; height: 270px; margin: 10px; background: #000; }
+      #player video { width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="player"><video id="v" muted playsinline></video></div>
+    <script>
+      window.__store = {};
+      window.chrome = {
+        runtime: {
+          onMessage: { addListener: (fn) => (window.__msg = fn) },
+          lastError: undefined,
+          getURL: (p) => '/extension/' + (p || '')
+        },
+        storage: {
+          local: {
+            get: (defaults, cb) => cb({ ...defaults, ...window.__store }),
+            set: (obj, cb) => {
+              Object.assign(window.__store, obj);
+              if (cb) cb();
+            }
+          },
+          onChanged: { addListener: () => {} }
+        }
+      };
+    </script>
+    <script src="/extension/src/lib/namespace.js"></script>
+    <script src="/extension/src/lib/i18n.js"></script>
+    <script>
+      // 字典是按需加载的：测试要在导出前把它准备好
+      window.__i18nReady = BFI.i18n.ensure('zh-CN');
+    </script>
+    <script src="/extension/src/lib/theme.js"></script>
+    <script src="/extension/src/lib/glutil.js"></script>
+    <script src="/extension/src/lib/shaders.js"></script>
+    <script src="/extension/src/lib/anime4k.js"></script>
+    <script src="/extension/src/lib/sr.js"></script>
+    <script src="/extension/src/lib/interpolator.js"></script>
+    <script src="/extension/src/lib/overlay.js"></script>
+    <script src="/extension/src/lib/engine.js"></script>
+    <script src="/extension/lib/webm-muxer.min.js"></script>
+    <script src="/extension/src/neural/export.js"></script>
+    <script>
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      /** 用 WebCodecs + webm-muxer 造一段带时长索引的 30fps 视频（MediaRecorder 的产物没法 seek）。 */
+      async function makeSource(seconds, fps) {
+        const c = document.createElement('canvas');
+        c.width = 320;
+        c.height = 180;
+        const g = c.getContext('2d');
+        const paint = (t) => {
+          g.fillStyle = '#0d1018';
+          g.fillRect(0, 0, 320, 180);
+          g.fillStyle = '#e7e9ee';
+          g.fillRect(((t * 120) % 380) - 30, 60, 26, 60);
+          g.fillStyle = '#fb7299';
+          g.fillRect(30 + Math.sin(t * 3) * 20, 20, 60, 34);
+          g.fillStyle = '#4ade80';
+          g.fillRect(250, 130 - ((t * 60) % 100), 40, 12);
+        };
+        window.__srcFps = fps;
+        const n = Math.round(seconds * fps);
+        const target = new WebMMuxer.ArrayBufferTarget();
+        const muxer = new WebMMuxer.Muxer({ target, video: { codec: 'V_VP9', width: 320, height: 180, frameRate: fps } });
+        const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: () => {} });
+        enc.configure({ codec: 'vp09.00.10.08', width: 320, height: 180, bitrate: 4_000_000, framerate: fps });
+        for (let i = 0; i < n; i++) {
+          paint(i / fps);
+          const vf = new VideoFrame(c, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+          enc.encode(vf, { keyFrame: i % Math.round(fps) === 0 });
+          vf.close();
+        }
+        await enc.flush();
+        enc.close();
+        muxer.finalize();
+        return new Blob([target.buffer], { type: 'video/webm' });
+      }
+
+      window.runNeuralTest = async function (opts) {
+        const out = { steps: [], error: null };
+        try {
+          const srcFps = (opts && opts.fps) || 30;
+          // 导出模块从引擎读源帧率；这个页面没有内容脚本，直接给一个桩
+          globalThis.BFI.getEngine = () => ({ getStats: () => ({ inputFps: srcFps }) });
+          const blob = await makeSource(1.8, srcFps);
+          out.sourceBytes = blob.size;
+          const v = document.getElementById('v');
+          v.src = URL.createObjectURL(blob);
+          await new Promise((r) => v.addEventListener('loadedmetadata', r, { once: true }));
+          v.currentTime = 0.3;
+          await new Promise((r) => v.addEventListener('seeked', r, { once: true }));
+
+          // 抓住下载的 blob，验证产物真的是 WebM
+          const origCreate = URL.createObjectURL;
+          URL.createObjectURL = (b) => {
+            if (b && b.type === 'video/webm' && b.size > 2048) window.__outBlob = b;
+            return origCreate.call(URL, b);
+          };
+          const origClick = HTMLAnchorElement.prototype.click;
+          HTMLAnchorElement.prototype.click = function () {
+            window.__clicked = this.download || '';
+          };
+
+          const bfi = globalThis.BFI;
+          bfi.neuralExport.show(v);
+          await sleep(300);
+          const panel = document.querySelector('.bfi-nx');
+          out.panel = !!panel;
+          const sel = panel.querySelector('[data-k="seconds"]');
+          sel.value = String((opts && opts.seconds) || 1);
+          sel.dispatchEvent(new Event('change'));
+          panel.querySelector('.go').click();
+
+          const msgEl = panel.querySelector('.msg');
+          const started = performance.now();
+          let text = '';
+          for (let i = 0; i < 240; i++) {
+            text = msgEl.textContent;
+            if (/完成|失败|取消|超时/.test(text)) break;
+            await sleep(500);
+          }
+          out.ms = Math.round(performance.now() - started);
+          out.msg = text;
+          out.msgClass = msgEl.className;
+          out.clicked = window.__clicked || null;
+
+          const outBlob = window.__outBlob;
+          if (outBlob) {
+            out.outBytes = outBlob.size;
+            out.outType = outBlob.type;
+            const check = document.createElement('video');
+            check.muted = true;
+            check.src = origCreate.call(URL, outBlob);
+            await new Promise((r) => {
+              check.addEventListener('loadedmetadata', r, { once: true });
+              setTimeout(r, 4000);
+            });
+            out.decoded = { w: check.videoWidth, h: check.videoHeight, duration: +(check.duration || 0).toFixed(2) };
+            // 抽一帧确认不是全黑
+            await new Promise((r) => {
+              check.currentTime = 0.2;
+              check.addEventListener('seeked', r, { once: true });
+              setTimeout(r, 3000);
+            });
+            const cc = document.createElement('canvas');
+            cc.width = check.videoWidth || 2;
+            cc.height = check.videoHeight || 2;
+            const gg = cc.getContext('2d', { willReadFrequently: true });
+            gg.drawImage(check, 0, 0);
+            const px = gg.getImageData(0, 0, cc.width, cc.height).data;
+            let sum = 0;
+            let max = 0;
+            for (let i = 0; i < px.length; i += 4) {
+              const l = px[i] * 0.3 + px[i + 1] * 0.6 + px[i + 2] * 0.1;
+              sum += l;
+              if (l > max) max = l;
+            }
+            out.frame = { mean: Math.round(sum / (px.length / 4)), max: Math.round(max) };
+          }
+          URL.createObjectURL = origCreate;
+          HTMLAnchorElement.prototype.click = origClick;
+        } catch (e) {
+          out.error = String((e && e.stack) || e);
+        }
+        return out;
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost・フレーム生成",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Bilibili の動画にリアルタイムの動き補償フレーム生成とアップスケーリングを適用します。モーションブラー 4 種、アップスケーラー 6 種。",
+    "description": "Extension description"
+  }
+}

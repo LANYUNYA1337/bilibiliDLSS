@@ -1,0 +1,34 @@
+{
+  "name": "bili-frame-boost",
+  "version": "2.8.0",
+  "private": true,
+  "description": "B站帧生成：WebGL2 运动补偿帧生成，把 30fps 视频实时补到显示器刷新率，并可叠加运动模糊与上采样超分",
+  "scripts": {
+    "test": "node test/run.js && node test/popup-test.js && node test/options-test.js && node test/appearance-test.js",
+    "test:neural": "node test/neural-test.js",
+    "bench": "node test/bench.js",
+    "icons": "node tools/make-icons.js",
+    "build:anime4k": "node tools/build-anime4k.js",
+    "live": "node test/live-check.js",
+    "live:neural": "node test/live-neural.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LANYUNYA1337/BiliFrameBoost.git"
+  },
+  "keywords": [
+    "chrome-extension",
+    "frame-interpolation",
+    "frame-generation",
+    "webgl2",
+    "bilibili",
+    "video-processing",
+    "upscaling",
+    "fsr",
+    "anime4k"
+  ]
+}

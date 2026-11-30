@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "B站帧生成 · BiliFrameBoost",
+    "description": "扩展名称"
+  },
+  "extDesc": {
+    "message": "用 WebGL2 做运动补偿帧生成，把 B 站 30fps 视频实时补到显示器刷新率；另有四种运动模糊与六种上采样超分。",
+    "description": "扩展说明"
+  }
+}

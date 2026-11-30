@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>content script harness</title>
+    <style>
+      body { margin: 0; background: #0b0b0e; }
+      #player { position: relative; width: 480px; height: 270px; margin: 10px; background: #000; }
+      #player video { width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="player"><video id="v" muted playsinline></video></div>
+    <script>
+      // 最小 chrome API 桩，只覆盖内容脚本用到的部分（store 需要是有状态的）
+      // 外观设置要一路传到画面上的叠加信息里，这里给一组非默认值
+      window.__store = { mb: true, mbAlgo: 'gaussian', mbStrength: 60, mbSamples: 8, uiAccent: '#22cc88', uiBg: '#101418', uiOpacity: 70, uiRadius: 16, uiGlass: 18, uiFont: 12, uiLiquid: true };
+      window.chrome = {
+        runtime: {
+          onMessage: { addListener: (fn) => (window.__msg = fn) },
+          lastError: undefined,
+          getURL: (p) => '/extension/' + (p || '')
+        },
+        storage: {
+          local: {
+            get: (defaults, cb) => cb({ ...defaults, ...window.__store }),
+            set: (obj, cb) => {
+              Object.assign(window.__store, obj);
+              if (cb) cb();
+            }
+          },
+          onChanged: {
+            addListener: (fn) => {
+              window.__changed = (changes, area) => {
+                for (const k of Object.keys(changes)) window.__store[k] = changes[k].newValue;
+                fn(changes, area);
+              };
+            }
+          }
+        }
+      };
+    </script>
+    <script src="/extension/src/lib/namespace.js"></script>
+    <script src="/extension/src/lib/i18n.js"></script>
+    <script src="/extension/src/lib/theme.js"></script>
+    <script src="/extension/src/lib/glutil.js"></script>
+    <script src="/extension/src/lib/shaders.js"></script>
+    <script src="/extension/src/lib/anime4k.js"></script>
+    <script src="/extension/src/lib/sr.js"></script>
+    <script src="/extension/src/lib/interpolator.js"></script>
+    <script src="/extension/src/lib/overlay.js"></script>
+    <script src="/extension/src/lib/engine.js"></script>
+    <script src="/extension/lib/webm-muxer.min.js"></script>
+    <script src="/extension/src/neural/export.js"></script>
+    <script src="/extension/src/content.js"></script>
+    <script src="/test/harness/content-test.js"></script>
+  </body>
+</html>

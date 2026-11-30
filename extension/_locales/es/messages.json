@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Generación de fotogramas",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Generación de fotogramas en tiempo real con compensación de movimiento y reescalado para vídeos de Bilibili: cuatro algoritmos de desenfoque de movimiento y seis escaladores.",
+    "description": "Extension description"
+  }
+}

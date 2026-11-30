@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BiliFrameBoost · Frame Generation",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Real-time motion-compensated frame generation and upscaling for Bilibili video, with four motion blur algorithms and six upsamplers.",
+    "description": "Extension description"
+  }
+}
