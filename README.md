@@ -1,4 +1,4 @@
-# BiliFrameBoost · B 站影格生成
+# BiliFrameBoost · B 站帧生成 超分
 
 把 B 站 30fps 的视频在浏览器里实时补到**显示器刷新率**——165Hz 的屏就出 165fps——再用上采样超分把画面铺满窗口。全部在 GPU 上跑，画面不上传。
 
